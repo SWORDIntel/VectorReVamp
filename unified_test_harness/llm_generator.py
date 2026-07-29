@@ -248,6 +248,23 @@ Return ONLY valid JSON (no markdown, no code blocks):
 """
         return prompt
     
+    def _export_synthetic_data(self, prompt: str, response: str):
+        """Export synthetic LLM training data if enabled in config."""
+        if not hasattr(self.config, 'export_llm_data_path') or not self.config.export_llm_data_path:
+            return
+            
+        data = {
+            "instruction": "You are an expert test engineer. Generate comprehensive, production-ready test vectors for the provided code.",
+            "input": prompt,
+            "output": response
+        }
+        
+        try:
+            with open(self.config.export_llm_data_path, 'a', encoding='utf-8') as f:
+                f.write(json.dumps(data) + "\\n")
+        except Exception as e:
+            logger.error(f"Failed to write synthetic LLM data: {e}")
+    
     def _call_llm(self, prompt: str, refinement: bool = False) -> str:
         """Call LLM API with enhanced system message"""
         if not self.llm_client:
@@ -513,6 +530,7 @@ Return the refined vectors in the same JSON format, fixing all issues found."""
         if self.config.llm_enabled and self.llm_client:
             response = self._call_llm(prompt)
             if response:
+                self._export_synthetic_data(prompt, response)
                 vectors = self.parse_llm_response(response)
                 # Refine vectors to improve quality
                 if vectors:

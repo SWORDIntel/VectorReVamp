@@ -136,6 +136,8 @@ Examples:
                        help="LLM API key (or set OPENAI_API_KEY/ANTHROPIC_API_KEY env var)")
     parser.add_argument("--llm-model", type=str, default="gpt-4",
                        help="LLM model name (default: gpt-4)")
+    parser.add_argument("--export-llm-data", type=Path, default=None,
+                       help="Export LLM prompts and responses to JSONL for synthetic training data")
 
     # Template options
     parser.add_argument("--use-templates", action="store_true", default=True,
@@ -224,6 +226,8 @@ Examples:
         args.use_llm = config_data.get('llm_enabled', args.use_llm)
         args.llm_provider = config_data.get('llm_provider', args.llm_provider)
         args.llm_model = config_data.get('llm_model', args.llm_model)
+        if 'export_llm_data_path' in config_data and not args.export_llm_data:
+            args.export_llm_data = Path(config_data['export_llm_data_path'])
         args.batch_size = config_data.get('batch_size', args.batch_size)
         args.coverage_threshold = config_data.get('coverage_threshold', args.coverage_threshold)
         args.no_vector_db = not config_data.get('use_vector_db', not args.no_vector_db)
@@ -301,6 +305,9 @@ Examples:
         config.llm_provider = args.llm_provider
         config.llm_api_key = args.llm_api_key
         config.llm_model = args.llm_model
+        
+    if args.export_llm_data:
+        config.export_llm_data_path = args.export_llm_data
 
     # Configure template engine
     if args.no_templates:

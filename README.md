@@ -1118,6 +1118,7 @@ python -m unified_test_harness.cli [OPTIONS]
   --inference-testing       Enable inference testing
   --bias-detection          Enable bias detection
   --data-drift-monitoring   Enable data drift monitoring
+  --export-llm-data PATH    Export LLM prompts and responses to JSONL for synthetic training data
 ```
 
 ### **Enterprise Examples**

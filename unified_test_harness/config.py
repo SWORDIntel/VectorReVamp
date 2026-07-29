@@ -69,6 +69,9 @@ class HarnessConfig:
     template_quality_threshold: float = 0.6
     save_templates_path: Optional[Path] = None
     load_templates_path: Optional[Path] = None
+    
+    # Synthetic Data Export
+    export_llm_data_path: Optional[Path] = None
 
     # Advanced options
     parallel_generation: bool = False
@@ -253,6 +256,7 @@ class HarnessConfig:
             'llm_enabled': self.llm_enabled,
             'llm_provider': self.llm_provider,
             'llm_model': self.llm_model,
+            'export_llm_data_path': str(self.export_llm_data_path) if self.export_llm_data_path else None,
             'coverage_threshold': self.coverage_threshold,
             'batch_size': self.batch_size,
             'max_tests_per_module': self.max_tests_per_module,
@@ -294,6 +298,7 @@ class HarnessConfig:
             llm_enabled=data.get('llm_enabled', False),
             llm_provider=data.get('llm_provider', 'openai'),
             llm_model=data.get('llm_model', 'gpt-4'),
+            export_llm_data_path=Path(data['export_llm_data_path']) if data.get('export_llm_data_path') else None,
             coverage_threshold=data.get('coverage_threshold', 0.8),
             batch_size=data.get('batch_size', 50),
             max_tests_per_module=data.get('max_tests_per_module', 100),
