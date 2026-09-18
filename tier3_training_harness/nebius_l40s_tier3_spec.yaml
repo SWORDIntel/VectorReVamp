@@ -1,0 +1,20 @@
+# Nebius AI Cloud Compute Specification for CRYPTOGRAM Tier-3 Training
+# GPU: NVIDIA L40S (48GB GDDR6 VRAM)
+
+metadata:
+  name: cryptogram-utd-tier3-training
+  description: "Fine-tuning Qwen-2.5-0.5B-Instruct for CRYPTOGRAM Universal Threat Detector"
+spec:
+  resources:
+    platform: gpu-l40s-a
+    preset: 1gpu-16vcpu-64gb
+  boot_disk:
+    attach_mode: READ_WRITE
+    existing_disk:
+      size_gibibytes: 100
+      type: NETWORK_SSD
+      image_id: "ubuntu22.04-cuda12.4"
+  network_interfaces:
+    - name: eth0
+      public_ip_address: {}
+      subnet_id: default-subnet

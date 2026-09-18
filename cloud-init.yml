@@ -1,0 +1,7 @@
+#cloud-config
+users:
+  - name: john
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh-authorized-keys:
+      - AAAAB3NzaC1yc2EAAAADAQABAAABgQCyKuX9+pjdUr4THXiDNfhagq07Gdoqqnsxgv+CArZnpq5W2Z3Z0y3hKsVyTAdVBbFnJiITGCoe/2frZNyNkdt+QinA9I68ANH8Kwd0U4D7gSj8MVos4FkRFgEyI3WLnTcmpDr0jkiornqdRqVM17N+CMCfuDsKomIgZshpE1Ll/ZQ+gydrsenJ/JNttM1ipaSL5ZaGXjRdc+t6ctGp/k9LGWbxdxfQPcJ4O7L66f7Gnn/mf46oFm3alwBnZ85RsQnueXj6Jg9PZfLOFoTBUsi2bYEl1SvUZMhCIYj3T/TLmvZlCO2ksc5da5BBh8Qhcj5rjQgRVm9SqiI7q5cYq6VexhALjWATUhL3dBbCbR4QTyNnHzeJGSxsXLKqk+b8R32yHz6I+2felNhyq6HPzCaJOmnEu2gY1d3NA87GFLwPMf94/EO4RMZ3Ls9ubR+qT9S98kUw5bkLxCK3FN7eD1+hIpEvgVFDWYFtReIJ/apNOR7eC03KBvfRTdLF1WkoI3M= john@t420

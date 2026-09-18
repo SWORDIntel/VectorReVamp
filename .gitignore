@@ -77,3 +77,12 @@ docs/build/
 *.tmp
 *.bak
 *.orig
+*.tar.gz
+*.tar
+
+# Models and llama.cpp runtimes
+models/
+llama.cpp/
+llama.cpp-*/
+*.gguf
+*.bin
