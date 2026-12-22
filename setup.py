@@ -176,6 +176,7 @@ setup(
         ],
     },
     python_requires=">=3.8",
+    license="SWORD Restricted Source Licence v1.2 (SRSL-1.2)",
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
@@ -184,7 +185,7 @@ setup(
         "Topic :: Software Development :: Testing",
         "Topic :: Software Development :: Quality Assurance",
         "Topic :: Software Development :: Libraries :: Python Modules",
-        "License :: OSI Approved :: MIT License",
+        "License :: Other/Proprietary License",
         "Operating System :: OS Independent",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.8",

@@ -1,7 +1,7 @@
 # VectorReVamp – Enterprise Intelligent Test Generation Platform
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![SWORD original source: SRSL-1.2](https://img.shields.io/badge/SWORD%20original%20source-SRSL--1.2-blue.svg)](LICENSE)
 [![Parallel Processing](https://img.shields.io/badge/parallel-optimized-green.svg)](#parallel-generation-engine)
 [![Self-Evolving](https://img.shields.io/badge/self--evolving-orange.svg)](#advanced-template-evolution--learning-system)
 [![Plugin Architecture](https://img.shields.io/badge/plugin--extensible-purple.svg)](#extensible-plugin-architecture--domain-intelligence)
@@ -2375,7 +2375,7 @@ We welcome contributions! When adding support for new frameworks:
 
 ## 📝 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+SWORD-owned original source in this distribution is provided under the [SWORD Restricted Source Licence v1.2 (SRSL-1.2)](LICENSE). Valid licence grants for previously distributed copies remain unchanged. Third-party components retain their respective licences.
 
 ## 🙏 Acknowledgments
 
