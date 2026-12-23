@@ -8,6 +8,7 @@ Inspired by vector_revamp's domain-specific data generation patterns.
 
 import os
 import sys
+import re
 import json
 import hashlib
 import logging
@@ -463,16 +464,11 @@ class PluginLoader:
             with open(file_path, 'r', encoding='utf-8') as f:
                 content = f.read(2000)  # Read first 2KB
 
-            # Look for plugin base classes
-            plugin_indicators = [
-                'class.*Plugin(BasePlugin)',
-                'class.*Plugin(LanguagePlugin)',
-                'class.*Plugin(FrameworkPlugin)',
-                'class.*Plugin(DomainPlugin)',
-                'class.*Plugin(ToolPlugin)'
-            ]
-
-            return any(re.search(pattern, content, re.IGNORECASE) for pattern in plugin_indicators)
+            # Match the declared subclass; unescaped parentheses silently hid every Python plugin.
+            return bool(re.search(
+                r'class\s+\w+Plugin\s*\(\s*(?:Base|Language|Framework|Domain|Tool)Plugin\s*\)',
+                content,
+            ))
 
         except Exception:
             return False
@@ -740,63 +736,71 @@ def create_plugin_template(plugin_type: str, plugin_id: str, name: str,
                           supported_languages: List[str] = None,
                           supported_frameworks: List[str] = None,
                           supported_domains: List[str] = None) -> str:
-    """Create a plugin template."""
-    if supported_languages is None:
-        supported_languages = []
-    if supported_frameworks is None:
-        supported_frameworks = []
-    if supported_domains is None:
-        supported_domains = []
+    """Create an inert plugin scaffold, retaining generic types as BasePlugin."""
+    if any(type(value) is not str for value in (plugin_type, plugin_id, name)):
+        raise TypeError('plugin_type, plugin_id and name must be plain strings')
 
-    base_classes = {
-        'language': 'LanguagePlugin',
-        'framework': 'FrameworkPlugin',
-        'domain': 'DomainPlugin',
-        'tool': 'ToolPlugin'
-    }
+    def string_list(values):
+        if values is None:
+            return []
+        if type(values) is not list:
+            raise TypeError('Expected a list of plain strings')
+        items = values.copy()
+        if any(type(item) is not str for item in items):
+            raise TypeError('Expected a list of plain strings')
+        return items
 
-    base_class = base_classes.get(plugin_type, 'BasePlugin')
+    base = {
+        'language': LanguagePlugin,
+        'framework': FrameworkPlugin,
+        'domain': DomainPlugin,
+        'tool': ToolPlugin,
+    }.get(plugin_type, BasePlugin)
 
-    template = f'''"""
-{plugin_type.capitalize()} Plugin: {name}
+    # Keep the declaration inside the loader's discovery window even for long IDs.
+    stem = re.sub(r'[^a-zA-Z0-9_]', '_', plugin_id[:80])
+    if not stem.isidentifier():
+        stem = 'Generated_' + stem
 
-Description of what this plugin does.
-"""
+    # Derive signatures from the contract, including its legacy typing annotations.
+    methods = []
+    defaults = {Dict[str, Any]: '{}', List[Dict[str, Any]]: '[]',
+                Optional[str]: 'None', str: "''", bool: 'False'}
+    for method in sorted(base.__abstractmethods__):
+        signature = inspect.signature(getattr(base, method))
+        result = defaults[signature.return_annotation]
+        # Path's defining module varies across Python versions.
+        declaration = str(signature).replace(inspect.formatannotation(Path), 'Path')
+        methods.append(f'\n    def {method}{declaration}:\n        return {result}\n')
+    body = ''.join(methods)
+    imports = 'from pathlib import Path\n' if 'Path' in body else ''
+    names = [name for name in ('Any', 'Dict', 'List', 'Optional') if name in body]
+    if names:
+        imports += 'from typing import ' + ', '.join(names) + '\n\n'
 
-from unified_test_harness.plugin_system import {base_class}, PluginMetadata, PluginCapabilities
+    template = f'''{imports}from unified_test_harness.plugin_system import {base.__name__}, PluginMetadata, PluginCapabilities
 
-class {plugin_id}Plugin({base_class}):
-    """{name} plugin implementation."""
+
+class {stem}Plugin({base.__name__}):
+    """Implement the stubs before enabling corresponding capabilities."""
 
     def __init__(self):
         metadata = PluginMetadata(
-            plugin_id="{plugin_id}",
-            name="{name}",
+            plugin_id={plugin_id!r},
+            name={name!r},
             version="1.0.0",
-            description="Description of {name} plugin",
+            description={('Description of ' + name + ' plugin')!r},
             author="Plugin Author",
             license="MIT",
-            supported_languages={supported_languages},
-            supported_frameworks={supported_frameworks},
-            supported_domains={supported_domains},
-            plugin_type="{plugin_type}",
+            supported_languages={string_list(supported_languages)!r},
+            supported_frameworks={string_list(supported_frameworks)!r},
+            supported_domains={string_list(supported_domains)!r},
+            plugin_type={plugin_type!r},
             priority=50
         )
-
-        capabilities = PluginCapabilities(
-            # Set appropriate capabilities
-            code_analysis={plugin_type == "language"},
-            test_generation=True,
-            quality_validation=True
-        )
-
-        super().__init__(metadata, capabilities)
-
-    # Implement required methods based on plugin type
-    # See base class documentation for method signatures
+        super().__init__(metadata, PluginCapabilities())
 '''
-
-    return template
+    return template + body
 
 
 # Example built-in plugins
